@@ -71,24 +71,19 @@ public static class SettingsWindow
         stack.Children.Add(UI.Divider());
 
         #else
+        // Microsoft Store edition: updates come only from Microsoft Store (no GitHub, no website, no installer download).
         Section(L10n.IsArabic ? "التحديثات" : "Updates");
-        var storeVersion = typeof(SettingsWindow).Assembly.GetName().Version?.ToString() ?? "";
-        var storeState = UI.Caption(L10n.IsArabic ? $"نسختك الحالية: {storeVersion}" : $"Current version: {storeVersion}");
-        var storeButton = UI.Button(L10n.IsArabic ? "البحث عن تحديث" : "Check for Updates", () =>
+        var storeState = UI.Caption(L10n.IsArabic ? $"نسختك الحالية: {Edition.VersionText}" : $"Current version: {Edition.VersionText}");
+        Button? storeButton = null;
+        storeButton = UI.Button(L10n.IsArabic ? "البحث عن تحديث" : "Check for Updates", async () =>
         {
-            try
-            {
-                Process.Start(new ProcessStartInfo("ms-windows-store://downloadsandupdates") { UseShellExecute = true });
-                storeState.Text = L10n.IsArabic ? "تحقق من التحديثات داخل Microsoft Store." : "Check for updates in Microsoft Store.";
-            }
-            catch (Exception)
-            {
-                storeState.Text = L10n.IsArabic ? "تعذر فتح المتجر. افتح Microsoft Store يدوياً." : "Could not open Microsoft Store. Open it manually.";
-            }
+            storeButton!.IsEnabled = false;
+            try { await StoreUpdates.CheckNow(Window.GetWindow(storeButton), text => storeState.Text = text); }
+            finally { storeButton.IsEnabled = true; }
         }, icon: "\uE895");
         stack.Children.Add(UI.Row(L10n.IsArabic ? "التحديث" : "Update", storeButton, 36));
         stack.Children.Add(storeState);
-        stack.Children.Add(UI.Caption(L10n.IsArabic ? "تدار التحديثات التلقائية من إعدادات Microsoft Store." : "Automatic updates are managed in Microsoft Store settings."));
+        stack.Children.Add(UI.Caption(L10n.IsArabic ? "التحديثات التلقائية تتم عن طريق Microsoft Store حسب إعداداته." : "Automatic updates are handled by Microsoft Store, following its settings.").Pad(0, 4));
         stack.Children.Add(UI.Divider());
         #endif
         Section("General");
@@ -157,6 +152,35 @@ public static class SettingsWindow
     }
 }
 
+#if MICROSOFT_STORE
+/// <summary>Starting with Windows in the Store edition: the package's startup task (registry Run entries are virtualized
+/// in a package and would not work). Windows may ask the user, and the user can turn it off in Task Manager.</summary>
+public static class Startup
+{
+    private const string TaskId = "IbraMCStartup";
+
+    private static Windows.ApplicationModel.StartupTask? Task()
+    {
+        try { return Windows.ApplicationModel.StartupTask.GetAsync(TaskId).AsTask().GetAwaiter().GetResult(); }
+        catch (Exception e) { Log.Write($"startup task: {e.Message}"); return null; }
+    }
+
+    public static bool IsEnabled => Task()?.State is Windows.ApplicationModel.StartupTaskState.Enabled or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
+
+    public static async void Set(bool enabled)
+    {
+        try
+        {
+            var task = await Windows.ApplicationModel.StartupTask.GetAsync(TaskId);
+            if (!enabled) { task.Disable(); return; }
+            var state = await task.RequestEnableAsync();
+            if (state is Windows.ApplicationModel.StartupTaskState.DisabledByUser or Windows.ApplicationModel.StartupTaskState.DisabledByPolicy)
+                Hud.Shared.ShowMessage(L10n.IsArabic ? "التشغيل مع ويندوز مطفأ من مدير المهام ← تطبيقات بدء التشغيل" : "Startup is turned off in Task Manager → Startup apps", Hud.Style.Failure);
+        }
+        catch (Exception e) { Log.Write($"startup task: {e.Message}"); }
+    }
+}
+#else
 /// <summary>Starting with Windows, through the per-user Run key (no administrator rights needed).</summary>
 public static class Startup
 {
@@ -172,3 +196,4 @@ public static class Startup
         else key.DeleteValue("IBMC", false);
     }
 }
+#endif

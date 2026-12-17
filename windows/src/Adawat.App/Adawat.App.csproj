@@ -14,6 +14,10 @@
     <ProjectReference Include="..\Adawat.Core\Adawat.Core.csproj" />
     <PackageReference Include="H.NotifyIcon.Wpf" Version="2.4.1" />
   </ItemGroup>
+  <!-- Microsoft Store edition only: the Store product ID (from Partner Center) for opening the app's Store page. -->
+  <ItemGroup Condition="'$(IBMCStore)' == 'true'">
+    <AssemblyMetadata Include="IbraMC.StoreId" Value="$(IBMCStoreId)" />
+  </ItemGroup>
   <ItemGroup>
     <Resource Include="..\..\assets\Adawat.ico" Link="Assets\Adawat.ico" />
     <Resource Include="..\..\assets\AppIcon-256.png" Link="Assets\AppIcon-256.png" />

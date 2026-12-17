@@ -1,0 +1,86 @@
+دليل نشر Ibra MC على Microsoft Store — خطوة بخطوة
+الإصدار: {VERSION}
+(أسماء الأزرار والحقول بالإنكليزي مثل ما تطلع بـ Partner Center، والشرح بالعربي)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+0) قبل البداية
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• تحتاج حساب مطوّر Microsoft: https://partner.microsoft.com/dashboard ← سجّل كـ Individual (فرد).
+• سياسة الخصوصية لازم تكون منشورة على رابط شغّال: {PRIVACY_URL}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1) إنشاء المنتج وحجز الاسم
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Apps and games ← + New product ← اختار: MSIX or PWA app
+  (مو EXE or MSI app، لأن ملفنا MSIX والمتجر يتولى التحديثات).
+• Reserve your product name: اكتب  Ibra MC  ← Check availability ← Reserve product name.
+  إذا الاسم محجوز جرّب بالترتيب: Ibra MC Converter ← Ibra Multimedia Converter ← Ibra MC Media Tools.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2) هوية الحزمة (أهم خطوة)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• من القائمة الجانبية: Product management ← Product identity.
+• انسخ هاي الأربعة ودزها:
+  Package/Identity/Name  ·  Package/Identity/Publisher  ·  Package/Properties/PublisherDisplayName  ·  Store ID
+• تنحط بملف windows/store/identity.json، والبناء التلقائي يطلع ملف المتجر النهائي Ibra-MC-VERSION-MicrosoftStore.msix بهويتك.
+  بدون هاي المعلومات المتجر يرفض الملف.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3) Start your submission
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+اضغط Start your submission، وراح تطلع الصفحات بهذا الترتيب:
+
+[Pricing and availability]
+• Markets: خليها All markets.
+• Visibility: Public audience ← Make this product available and discoverable in the Store.
+• Pricing: Free.
+• Free trial: No free trial.
+
+[Properties]
+• Category: Photo & video.  Subcategory/Secondary: Multimedia design (أو أقرب خيار للفيديو والصور).
+• Privacy policy URL: {PRIVACY_URL}
+• Website: https://ibraprogram.netlify.app/
+• Support contact info: https://t.me/ibraprogram
+• System requirements: انسخ من SystemRequirements.txt (Memory 4 GB minimum, 8 GB recommended).
+• Product declarations: كلها مثل ما مكتوب بـ StoreInformation.txt.
+
+[Age ratings]
+• جاوب استبيان IARC من AgeRatingInformation.txt. اختار نوع التطبيق Utility/Productivity (مو لعبة).
+• انتبه لسؤال «تنزيل محتوى من الإنترنت»: جوابه YES بسبب أداة «تحميل من رابط».
+
+[Packages]
+• اسحب ملف Ibra-MC-{VERSION}-MicrosoftStore.msix من مجلد Package.
+• Device families: Windows 10/11 Desktop بس.
+• Package availability: خليه الافتراضي.
+
+[Store listings]  ← سوّي اثنين: Arabic و English (Add/remove languages ← ar و en-us)
+لكل لغة انسخ من مجلد Listing/Arabic أو Listing/English:
+• Description ← FullDescription.txt
+• What's new in this version ← ReleaseNotes.txt
+• Product features ← كل سطر بـ Features.txt بخانة لحاله (حد أقصى 20).
+• Screenshots ← ارفع صور Screenshots/Arabic للعربي، وScreenshots/English للإنكليزي (1920×1080 PNG).
+• Store logos ← Icons/PNG/Ibra-MC-300.png لخانة 1:1 Box art إذا طلبها، وIcons/PNG/Ibra-MC-1024.png (اختياري).
+• Promotional images (اختياري) ← من مجلد Promotional: 1920x1080 Super hero art، 1080x1080 Box art، 720x1080 Poster art.
+• Short description ← ShortDescription.txt
+• Search terms ← Keywords.txt (7 كلمات، كل سطر بخانة).
+• Copyright and trademark info ← © 2026 Ibrahim Al-Khazraji. Based on Adawat by Motalim. GPL v3.
+• Additional license terms ← من StoreInformation.txt.
+• Developed by ← Ibrahim Al-Khazraji
+• Applicable license terms ← اختار License terms مع رابط: {TERMS_URL}
+
+[Submission options]
+• Publishing hold options: Publish this submission as soon as it passes certification (أو حدد تاريخ).
+• Notes for certification: انسخ كل ReviewerNotes.txt.
+• Restricted capabilities: الحزمة بيها runFullTrust. إذا طلب تبرير اكتب:
+  "Ibra MC is a desktop (Win32/WPF) converter that runs as a full trust app and launches bundled command-line tools (FFmpeg, whisper.cpp) to convert the user's files."
+
+• اضغط Submit to the Store. المراجعة عادة من يوم إلى 3 أيام.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4) التحديثات الجاية
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• كل إصدار جديد ينبني وحده ويطلع بـ GitHub Releases باسم Ibra-MC-VERSION-MicrosoftStore.msix مع ملف المستلزمات.
+• بـ Partner Center ← المنتج ← Update (أو Start update) ← Packages ← احذف الحزمة القديمة وارفع الجديدة ← حدّث What's new ← Submit.
+• بعد الموافقة يوصل التحديث للمستخدمين وحده عن طريق Microsoft Store، حسب إعداد التحديث التلقائي عندهم.
+• زر «البحث عن تحديث» داخل نسخة المتجر يسأل Microsoft Store، وإذا اكو تحديث ينزّله المتجر وينصّبه. ما يتصل بـ GitHub أبداً.
+• نسخة الموقع (IBMC-Setup-x64.exe) تبقى تتحدّث من GitHub مثل قبل، وما تتأثر بنسخة المتجر.

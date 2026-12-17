@@ -1,0 +1,15 @@
+Convert and compress video, audio and images between common formats
+Trim, join and split videos, and cut them into parts of any number of seconds
+WhatsApp size, social media sizes and watermarks
+Separate the singer's voice from the music, and karaoke (music without vocals)
+Change the instruments in a piece of music
+Speech to text and SRT subtitles in Arabic and English
+Burn subtitles into video
+Remove image backgrounds and enlarge images with AI
+Before and after, collages, slideshow videos, WhatsApp stickers
+Compress, merge, split and organize PDF pages
+Convert code and text files to PDF, Word and HTML
+Copy text from images, read and create QR codes
+Remove file metadata and check for AI-generation information
+"Ibra MC" in the right-click menu for files
+English and Arabic interface and several looks

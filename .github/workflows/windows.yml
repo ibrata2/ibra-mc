@@ -138,6 +138,142 @@ jobs:
           name: IBMC-Setup-x64
           path: windows/build/installer/IBMC-Setup-x64.exe
 
+      # For the Microsoft Store job: the same bundled tools and the original app library (to compare updaters).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: internal-original-bits
+          retention-days: 3
+          path: |
+            windows/build/publish/app-x64/tools
+            windows/build/publish/app-x64/IBMC.dll
+
+  # Microsoft Store edition: same source, built with -p:IBMCStore=true (no GitHub updater; updates only through
+  # Microsoft Store), packed as MSIX, installed and tested on this machine. Never a prerequisite for the original release.
+  store:
+    needs: build
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      GH_TOKEN: ${{ github.token }}
+      VERSION: 2.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: internal-original-bits
+          path: original
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: IBMC-Setup-x64
+          path: original
+
+      - name: Partner Center identity
+        id: identity
+        run: |
+          $i = Get-Content windows/store/identity.json -Raw | ConvertFrom-Json
+          $official = [bool]($i.name -and $i.publisher -and $i.publisherDisplayName)
+          "official=$($official.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "storeId=$($i.storeId)" >> $env:GITHUB_OUTPUT
+          if (!$official) { Write-Host "::warning::windows/store/identity.json is empty: the Store package is built and tested with a CI test identity only and is NOT published. Fill it from Partner Center > Product identity." }
+
+      - name: Publish the Store edition
+        working-directory: windows
+        run: |
+          $out = "build/store/layout"
+          foreach ($p in "Adawat.App", "Adawat.Cli") {
+            dotnet publish "src/$p/$p.csproj" -f net10.0-windows10.0.22621.0 -c Release -r win-x64 --self-contained -p:DebugType=none -p:Version=$env:VERSION -p:IBMCStore=true "-p:IBMCStoreId=${{ steps.identity.outputs.storeId }}" -o $out
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          Copy-Item ../original/tools $out/tools -Recurse -Force
+          Get-ChildItem $out/tools | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Make the MSIX
+        working-directory: windows
+        run: |
+          python -m pip install --quiet pillow
+          $test = if ("${{ steps.identity.outputs.official }}" -eq "true") { @() } else { @("--test") }
+          $info = python store/make_layout.py build/store/layout $env:VERSION store/identity.json @test | ConvertFrom-Json
+          if ($LASTEXITCODE) { exit 1 }
+          "PUBLISHER=$($info.publisher)" >> $env:GITHUB_ENV
+          $bin = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1).DirectoryName
+          Push-Location build/store
+          & "$bin\makepri.exe" createconfig /cf priconfig.xml /dq en-US_ar /pv 10.0.0 /o
+          & "$bin\makepri.exe" new /pr layout /cf priconfig.xml /mn layout\AppxManifest.xml /of layout\resources.pri /o
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Pop-Location
+          New-Item -ItemType Directory -Force out | Out-Null
+          $name = if ($info.official) { "Ibra-MC-$env:VERSION-MicrosoftStore.msix" } else { "Ibra-MC-$env:VERSION-MicrosoftStore-CITEST.msix" }
+          & "$bin\makeappx.exe" pack /d build/store/layout /p "out/$name" /o
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "MSIX=$PWD\out\$name" >> $env:GITHUB_ENV
+          Get-Item "out/$name" | Select-Object Name, Length
+
+      - name: Sample files
+        run: |
+          $ff = "original/tools/ffmpeg.exe"
+          New-Item -ItemType Directory -Force samples | Out-Null
+          & $ff -v error -y -f lavfi -i "testsrc2=s=1280x720:r=30:d=6" -f lavfi -i "sine=f=440:d=6" -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest samples/clip.mp4
+          & $ff -v error -y -f lavfi -i "sine=f=330:d=8" -b:a 192k samples/song.mp3
+          & $ff -v error -y -f lavfi -i "testsrc2=s=1600x1067" -frames:v 1 samples/photo.jpg
+          python windows/store/sample_pdf.py samples/doc.pdf
+          Get-ChildItem samples | Select-Object Name, Length
+
+      - name: Test the Store package (install, start, convert, Store update check, upgrade, uninstall, WACK)
+        continue-on-error: true
+        run: pwsh windows/store/test-store-package.ps1 -Layout windows/build/store/layout -Package $env:MSIX -Publisher $env:PUBLISHER -Version $env:VERSION -Samples (Resolve-Path samples) -Out store-results
+
+      - name: Test the original edition (install, update from the public version, uninstall, update contract)
+        continue-on-error: true
+        run: |
+          gh release download --repo $env:GITHUB_REPOSITORY --pattern IBMC-Setup-x64.exe --dir previous
+          pwsh windows/store/test-original.ps1 -OldInstaller previous/IBMC-Setup-x64.exe -NewInstaller original/IBMC-Setup-x64.exe -Version $env:VERSION -StoreDll windows/build/store/layout/IBMC.dll -OriginalDll original/IBMC.dll -Out store-results
+
+      - name: Real screenshots of the Store build
+        continue-on-error: true
+        run: |
+          $exe = "windows/build/store/layout/IBMC.exe"
+          $shots = New-Item -ItemType Directory -Force store-shots
+          $s = (Resolve-Path samples).Path
+          function Snap($name, $files, $lang) {
+            $out = Join-Path $shots.FullName "$name-$lang.png"
+            $a = @("--snapshot-window", $name, "`"$out`"") + ($files | ForEach-Object { "`"$s\$_`"" }) + @("--lang", $lang)
+            $p = Start-Process $exe -ArgumentList $a -PassThru -NoNewWindow
+            if (!$p.WaitForExit(90000)) { $p.Kill() }
+            Write-Host "$name $lang -> $($p.ExitCode)"
+          }
+          foreach ($lang in "ar", "en") {
+            Snap "home" @("clip.mp4") $lang
+            Snap "filemenu" @("clip.mp4") $lang
+            Snap "settings" @() $lang
+            Snap "instruments" @("song.mp3") $lang
+            Snap "transcribe" @("clip.mp4") $lang
+            Snap "stories" @("clip.mp4") $lang
+            Snap "watermark" @("photo.jpg") $lang
+          }
+          Get-ChildItem store-shots | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: internal-store
+          retention-days: 3
+          path: |
+            store-results
+            store-shots
+            windows/build/store/layout/Assets
+            windows/build/store/layout/AppxManifest.xml
+            windows/out/*.msix
+
   android:
     runs-on: ubuntu-latest
     env:

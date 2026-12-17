@@ -1,0 +1,33 @@
+IBRA MC — MICROSOFT STORE INFORMATION
+Version: {VERSION}
+
+App name (reserve in Partner Center): Ibra MC
+Alternative names (if "Ibra MC" is taken): Ibra MC Converter | Ibra Multimedia Converter | Ibra MC Media Tools
+Publisher display name: the name registered in YOUR Partner Center account (Account settings > Legal info). Suggested brand: IBRA PROGRAM — use it only if that is the registered publisher name.
+Developed by (Properties > "Developed by"): Ibrahim Al-Khazraji
+Copyright and trademark info: © 2026 Ibrahim Al-Khazraji. Based on Adawat by Motalim. Licensed under GPL v3.
+
+Package identity (from Partner Center > Product identity): {IDENTITY}
+
+Category: Photo & video
+Subcategory / secondary category: Multimedia design (if offered: Photo & video production) — choose from the Partner Center list.
+Pricing: Free. No in-app purchases. No ads.
+Markets: all markets (Microsoft's default).
+Languages of the app and listing: English (en-us), Arabic (ar).
+
+Website: https://ibraprogram.netlify.app/
+Support contact info: https://t.me/ibraprogram (or a support email you own)
+Privacy policy URL: {PRIVACY_URL}
+Terms of use URL: {TERMS_URL}
+
+Additional license terms (Properties > Additional license terms): Ibra MC is free software under the GNU General Public License v3.0 (https://www.gnu.org/licenses/gpl-3.0.html). It includes third-party components under their own licenses, listed in Licenses/THIRD-PARTY-NOTICES.md. Source code is available on request through https://ibraprogram.netlify.app/.
+
+Product declarations (Properties):
+- "This app depends on non-Microsoft drivers or NT services": NO
+- "This app has been tested to meet accessibility guidelines": NO (not formally tested)
+- "Customers can install this app to alternate drives or removable storage": YES
+- "Windows can include this app's data in automatic backups to OneDrive": YES
+- "This app is designed for Xbox / requires a mixed reality headset": NO
+
+Capabilities in the package: runFullTrust (desktop app), internetClient.
+Extensions in the package: startup task (off by default; user turns it on in Settings), file type association with an "Ibra MC" right-click verb for supported media/document types.

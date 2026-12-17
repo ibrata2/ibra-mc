@@ -1,0 +1,39 @@
+Ibra MC (Ibrahim Multimedia Converter) brings the video, audio, image and PDF tools you use every day into one app, with an English and Arabic interface.
+
+Pick or drop your files, or right-click them in File Explorer and choose "Ibra MC", and you see the conversions and tools that fit that kind of file. Tools are grouped into clear sections: Video, Audio, Images, PDF & Documents, and Utilities.
+
+Video
+• Convert to MP4, MOV and more, and extract the audio.
+• Compress, WhatsApp size, trim, join, split, and cut a video into parts of any number of seconds.
+• Change speed, rotate, save frames, mute and normalize volume.
+• Watermark, social media sizes, burn in subtitles, and hide parts of the picture.
+
+Audio
+• Convert between audio formats, compress, trim and normalize volume.
+• Separate the singer's voice from the music, and make music without vocals (karaoke).
+• Change the instruments in a piece of music (for example violin to saxophone).
+• Audio visualizer video, and bleep parts of the audio.
+
+Speech to text
+• Turn speech in video and audio into text and SRT subtitles, in Modern Standard Arabic or English, with optional translation.
+
+Images
+• Convert, compress, crop, rotate, edit and annotate.
+• Remove backgrounds, enlarge with AI, watermark and social sizes.
+• Before and after, collages, slideshow videos and WhatsApp stickers.
+• Copy text from pictures, and read and create QR codes.
+
+PDF & Documents
+• Images to PDF, compress PDF, merge, organize and split pages, copy text.
+• "Convert Other Files": turn code and text files (such as .gs, .js, .py) into PDF, Word or HTML with line numbers and colors.
+
+Privacy tools
+• Remove file metadata, and check for or remove AI-generation information in files.
+
+Notes
+• Files are processed on your PC. Some tools download their model once, the first time you use them (such as speech to text and voice separation); translation is optional and sends the selected text to a translation service.
+• "Download from Link" is for content you have the right to download; respect copyright and each site's terms.
+• The Microsoft Store edition is updated through Microsoft Store only.
+• Open source under the GPL v3 license.
+
+Made by Ibrahim Al-Khazraji — https://ibraprogram.netlify.app/

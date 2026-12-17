@@ -1,0 +1,13 @@
+SYSTEM REQUIREMENTS — Ibra MC {VERSION} (Microsoft Store edition)
+
+Operating system: Windows 10 version 1809 (build 17763) or later, Windows 11
+Architecture: x64 only (an ARM64 package is not built or tested yet)
+Memory: 4 GB minimum, 8 GB recommended (16 GB for voice separation and instrument changing on long songs)
+Disk: {PACKAGE_SIZE} for the app and its bundled tools; AI models downloaded on first use need up to about 1.5 GB more
+Graphics: any; a DirectX 12 GPU speeds up voice separation; "Enlarge with AI" is fastest with a Vulkan-capable GPU
+Internet: needed only to download tool models on first use, for optional translation, and for "Download from Link"
+Runtime: .NET is included in the package (self-contained); nothing else to install
+
+Partner Center > Properties > System requirements:
+- Minimum hardware: Memory 4 GB, DirectX: not required, Video memory: not required
+- Recommended hardware: Memory 8 GB

@@ -15,7 +15,7 @@ namespace Adawat.App;
 /// </summary>
 public static partial class RightClick
 {
-    private const string PipeName = "IBMC.Open";
+    private const string PipeName = Edition.PipeName;
     /// <summary>Sent instead of a file when the app is started again from its shortcut: show the main window.</summary>
     public const string ShowWindowSignal = "::show::";
     private const string Verb = "IBMC";

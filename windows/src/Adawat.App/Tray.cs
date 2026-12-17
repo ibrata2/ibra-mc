@@ -56,7 +56,8 @@ public sealed class Tray : IDisposable
             else if (!drag.IsChecked) Hud.Shared.ShowMessage(L10n.T("Turned off after the app restarts"), Hud.Style.Success);
         };
         menu.Items.Add(drag);
-        if (RightClick.IsWindows11)
+        // Not in the Store edition: it changes Explorer through an unsupported registry switch and restarts Explorer.
+        if (RightClick.IsWindows11 && !Edition.IsStore)
         {
             var classic = new MenuItem { Header = L10n.T("Show Ibra MC on the first right-click (classic menu)"), IsCheckable = true, IsChecked = RightClick.ClassicMenu };
             classic.Click += (_, _) => RightClick.ClassicMenu = classic.IsChecked;

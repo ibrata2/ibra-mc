@@ -19,8 +19,17 @@ public static class Program
             ModernControls.Install(app);
             return Snapshots.Run(app, args.Where((a, i) => a != "--lang" && (i == 0 || args[i - 1] != "--lang")).ToArray());
         }
+#if MICROSOFT_STORE
+        // QA: what the Store says about updates for this package, written to a file (never installs anything).
+        if (args.Length > 1 && args[0] == "--qa-store-update") return StoreUpdates.Probe(args[1]);
+        // Started by Windows at sign-in (the package's startup task): stay in the tray like --background.
+        var startedAtSignIn = false;
+        try { startedAtSignIn = Windows.ApplicationModel.AppInstance.GetActivatedEventArgs()?.Kind == Windows.ApplicationModel.Activation.ActivationKind.StartupTask; }
+        catch (Exception) { }
+        if (startedAtSignIn) args = [.. args, "--background"];
+#endif
         var opened = RightClick.FilesIn(args);
-        using var single = new Mutex(true, "Local\\IBMC.SingleInstance", out var first);
+        using var single = new Mutex(true, Edition.InstanceName, out var first);
         if (!first && args.Contains("--restart"))
         {
             // Restarting (style or language changed): wait for the old copy to let go.
@@ -70,7 +79,10 @@ public sealed class AdawatApp : Application
         base.OnStartup(e);
         Log.Write($"started {typeof(AdawatApp).Assembly.GetName().Version} on {Environment.OSVersion}");
         _wheel = new WheelWindow();
+#if !MICROSOFT_STORE
+        // The Store edition's right-click entry comes from its package manifest; registry entries would be virtualized.
         RightClick.Register();
+#endif
         RightClick.Listen(Dispatcher);
         if (Settings.Current.UseDragWheel) StartDrags();
         FileActions.FloatHandler = files => { Floats.Create(files); return Task.CompletedTask; };

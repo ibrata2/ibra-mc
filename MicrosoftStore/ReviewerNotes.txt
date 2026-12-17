@@ -1,0 +1,16 @@
+NOTES FOR MICROSOFT STORE CERTIFICATION (paste into Submission options > Notes for certification)
+
+Ibra MC is a free, open-source (GPL v3) desktop converter for video, audio, images and PDF, packaged as MSIX (full trust desktop app, runFullTrust).
+
+How to test:
+1. Start Ibra MC from Start. The main window shows sections: Video, Audio, Images, PDF & Documents, Utilities.
+2. Click "Add Files" (or drag any MP4/MP3/JPG/PDF onto the window). A pop-up lists conversions for that file type; pick one (e.g. "To MP3"). The result is saved next to the original file.
+3. Right-click a supported file in File Explorer > (Show more options on Windows 11) > "Ibra MC" opens the same pop-up.
+4. Settings (gear) > Updates > "Check for Updates" uses Microsoft Store (StoreContext) only.
+No account, sign-in or test credentials are needed.
+
+Bundled tools (inside the package, signed with the package, launched as child processes): FFmpeg/FFprobe (GPL), whisper.cpp (MIT), yt-dlp (Unlicense), Real-ESRGAN ncnn Vulkan (BSD-3-Clause). They are part of the described functionality and are not updated or replaced at run time.
+Models downloaded on first use (data files, not executable code): Whisper speech models (Hugging Face), UVR MDX-Net vocal model and IS-Net background model (GitHub), HT-Demucs model (Hugging Face), GeneralUser GS sound font (GitHub). They are stored in the app's data folder.
+Network use: model downloads above; optional translation via api.mymemory.translated.net; optional "Download from Link"; a public list of the developer's other apps. No telemetry, no ads, no accounts.
+Updates: this edition never downloads or runs installers; it does not contact GitHub for updates. Updates come only from Microsoft Store.
+"Download from Link" is intended for content the user owns or is permitted to download; the app shows this in its description and terms of use.

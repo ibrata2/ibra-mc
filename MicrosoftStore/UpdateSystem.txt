@@ -1,0 +1,15 @@
+HOW UPDATES WORK — two editions, one source code
+
+Original edition (website / GitHub):
+- Installer: IBMC-Setup-x64.exe (also inside Ibra-MC-VERSION.zip). Unchanged name, install folder (%LOCALAPPDATA%\Programs\IBMC), installer AppId and settings folder (%APPDATA%\IBMC).
+- Updates: the app checks https://api.github.com/repos/ibrata2/ibra-mc/releases/latest and downloads exactly IBMC-Setup-x64.exe, then installs it quietly. The "Check for Updates" button and the automatic check at start work as before.
+
+Microsoft Store edition:
+- Built from the same code with -p:IBMCStore=true (compile-time constant MICROSOFT_STORE). The GitHub updater code is not compiled into this edition at all, so it cannot check GitHub, download an installer or replace its own files. There is no setting that can switch it back.
+- "Check for Updates" in Settings asks Microsoft Store through the official StoreContext API (GetAppAndOptionalStorePackageUpdatesAsync / RequestDownloadAndInstallStorePackageUpdatesAsync) and shows: checking, up to date, downloading %, installing, or the error. If the Store APIs are unavailable it opens the app's page in Microsoft Store (or Downloads and updates) and says so, never a made-up result.
+- Automatic updates are done by Microsoft Store according to the user's Store settings.
+- Package file: Ibra-MC-VERSION-MicrosoftStore.msix — a different file name from the original installer, so the original updater (which only accepts IBMC-Setup-x64.exe) can never download it.
+
+Both editions can be installed side by side: they use different single-instance and pipe names, and the Store package's registry and AppData writes are kept in its own package folder by Windows.
+
+To publish a Store update: upload the new Ibra-MC-VERSION-MicrosoftStore.msix in a new submission (Packages page). Each release's version number is higher than the previous one (2.0.N.0).

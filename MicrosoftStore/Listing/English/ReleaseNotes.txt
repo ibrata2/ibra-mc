@@ -1,0 +1,7 @@
+Version {VERSION}
+• First Microsoft Store release, updated only through Microsoft Store.
+• "Check for Updates" in Settings looks in Microsoft Store.
+• Cut a video into parts of any number of seconds.
+• "Convert Other Files" turns code and text files into PDF and Word.
+• A pop-up with fitting conversions appears as soon as files are added, plus an "Add Files" button.
+• New Ibra MC name and icon.

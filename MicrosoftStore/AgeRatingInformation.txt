@@ -1,0 +1,12 @@
+AGE RATING (IARC questionnaire) — answers that match what Ibra MC does
+
+Category to choose: "Utility, Productivity, Communication, or Other" (not a game).
+- Violence, fear, sexuality, nudity, crude humor, drugs, alcohol, tobacco, gambling content created by the app: NO
+- Does the app let users interact or exchange content with other users? NO (no chat, no accounts, no sharing between users)
+- Does the app share the user's current physical location with other users? NO
+- Does the app allow purchases of digital goods? NO
+- Does the app allow unrestricted internet access (e.g. a browser) or downloading content from the internet?
+  YES — answer honestly: "Download from Link" lets the user download media from a web link they paste.
+- Does the app collect personal information? NO (see the privacy policy)
+- Is the app primarily designed for children? NO
+Expected result: suitable for general audiences; the download feature may raise the rating to a higher age band — accept the rating the questionnaire gives.
