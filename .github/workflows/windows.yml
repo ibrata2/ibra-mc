@@ -275,6 +275,42 @@ jobs:
             windows/build/store/layout/AppxManifest.xml
             windows/out/*.msix
 
+  # The Microsoft Store kit (listing texts, real screenshots, icons, promotional art, privacy pages, test results,
+  # guides) as Ibra-MC-VERSION-MicrosoftStore-Assets.zip, plus the Store MSIX when it carries the Partner Center identity.
+  store-assets:
+    needs: store
+    if: always() && needs.store.result != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: internal-store
+          path: store-in
+
+      - name: Build the kit
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core > /dev/null
+          python3 -m pip install --quiet pillow playwright
+          python3 -m playwright install --with-deps chromium > /dev/null
+          version=2.0.${{ github.run_number }}
+          mkdir -p store-out
+          python3 windows/store/build_assets_pack.py store-in store-out $version
+          python3 windows/store/promo.py store-out/MicrosoftStore || echo "::warning::promotional images were not made"
+          (cd store-out && zip -qr "Ibra-MC-$version-MicrosoftStore-Assets.zip" MicrosoftStore)
+          mkdir -p store-release
+          mv "store-out/Ibra-MC-$version-MicrosoftStore-Assets.zip" store-release/
+          cp store-out/MicrosoftStore/Package/*.msix store-release/ 2>/dev/null || echo "No official Store package yet (Partner Center identity not set)."
+          ls -la store-release
+          cat store-out/MicrosoftStore/FinalReport.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IbraMC-Store-Release
+          path: store-release/*
+
   android:
     runs-on: ubuntu-latest
     env:
@@ -405,14 +441,23 @@ jobs:
           path: ios/IBMC-iOS-unsigned.ipa
 
   release:
-    needs: [build, android, ios]
+    needs: [build, android, ios, store-assets]
     if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: out
+          pattern: IBMC-*
           merge-multiple: true
+
+      # The Microsoft Store files ride along in the same release under their own names; the original updater only
+      # ever takes IBMC-Setup-x64.exe, so it can never pick these up.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: IbraMC-Store-Release
+          path: out
 
       - uses: actions/checkout@v5
         with:
@@ -447,3 +492,4 @@ jobs:
           body: |
             Ibra MC — Ibrahim Multimedia Converter — نسخة مطوّرة من [أدوات](https://github.com/motalim-ai/adawat) (GPL v3).
             **ويندوز:** Ibra-MC-2.0.${{ github.run_number }}.zip (المفضّل للتنزيل والنشر) أو IBMC-Setup-x64.exe · **أندرويد:** IBMC-Android.apk · **آيفون (بدون توقيع):** IBMC-iOS-unsigned.ipa
+            **Microsoft Store:** Ibra-MC-2.0.${{ github.run_number }}-MicrosoftStore-Assets.zip (مستلزمات النشر) وملف Ibra-MC-2.0.${{ github.run_number }}-MicrosoftStore.msix عند توفر هوية Partner Center — نسخة المتجر تتحدّث من Microsoft Store فقط.
