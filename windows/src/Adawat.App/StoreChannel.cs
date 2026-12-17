@@ -35,7 +35,7 @@ public static class Edition
 #if MICROSOFT_STORE
             try
             {
-                var v = Windows.ApplicationModel.Package.Current.Id.Version;
+                var v = global::Windows.ApplicationModel.Package.Current.Id.Version;
                 return $"{v.Major}.{v.Minor}.{v.Build}";
             }
             catch (Exception) { }
@@ -48,7 +48,7 @@ public static class Edition
 
 #if MICROSOFT_STORE
 /// <summary>
-/// Updates for the Microsoft Store edition, through Microsoft Store only (Windows.Services.Store.StoreContext).
+/// Updates for the Microsoft Store edition, through Microsoft Store only (global::Windows.Services.Store.StoreContext).
 /// Nothing here talks to GitHub or the website, downloads an installer or replaces files: the Store downloads and
 /// installs the new package. When the Store APIs are unavailable (for example a test install that did not come from the
 /// Store) the button opens the app's Store page, or Store "Downloads and updates", and says so honestly.
@@ -61,7 +61,7 @@ public static class StoreUpdates
     {
         get
         {
-            try { _ = Windows.ApplicationModel.Package.Current.Id; return true; }
+            try { _ = global::Windows.ApplicationModel.Package.Current.Id; return true; }
             catch (Exception) { return false; }
         }
     }
@@ -78,7 +78,7 @@ public static class StoreUpdates
         }
         try
         {
-            var context = Windows.Services.Store.StoreContext.GetDefault();
+            var context = global::Windows.Services.Store.StoreContext.GetDefault();
             if (owner != null)
             {
                 var handle = new System.Windows.Interop.WindowInteropHelper(owner).EnsureHandle();
@@ -95,7 +95,7 @@ public static class StoreUpdates
             operation.Progress = (_, progress) =>
             {
                 var percent = (int)Math.Round(Math.Clamp(progress.TotalDownloadProgress, 0, 1) * 100);
-                var text = progress.PackageUpdateState == Windows.Services.Store.StorePackageUpdateState.Deploying
+                var text = progress.PackageUpdateState == global::Windows.Services.Store.StorePackageUpdateState.Deploying
                     ? T("Installing the update… Ibra MC may close and reopen.", "جاري تنصيب التحديث… البرنامج ممكن يتسكر ويرجع يفتح.")
                     : T($"Downloading the update… {percent}%", $"جاري تنزيل التحديث… {percent}%");
                 owner?.Dispatcher.BeginInvoke(() => status(text));
@@ -103,8 +103,8 @@ public static class StoreUpdates
             var result = await operation;
             status(result.OverallState switch
             {
-                Windows.Services.Store.StorePackageUpdateState.Completed => T("Update installed.", "تم تنصيب التحديث."),
-                Windows.Services.Store.StorePackageUpdateState.Canceled => T("Update cancelled.", "تم إلغاء التحديث."),
+                global::Windows.Services.Store.StorePackageUpdateState.Completed => T("Update installed.", "تم تنصيب التحديث."),
+                global::Windows.Services.Store.StorePackageUpdateState.Canceled => T("Update cancelled.", "تم إلغاء التحديث."),
                 _ => T("Microsoft Store could not install the update now. Try again from Microsoft Store.",
                        "Microsoft Store ما گدر ينصب التحديث هسه. جرّب من داخل المتجر."),
             });
@@ -142,7 +142,7 @@ public static class StoreUpdates
             if (!IsPackaged) text = "not-packaged";
             else
             {
-                var updates = Windows.Services.Store.StoreContext.GetDefault().GetAppAndOptionalStorePackageUpdatesAsync().AsTask().GetAwaiter().GetResult();
+                var updates = global::Windows.Services.Store.StoreContext.GetDefault().GetAppAndOptionalStorePackageUpdatesAsync().AsTask().GetAwaiter().GetResult();
                 text = $"store-ok updates={updates.Count}";
             }
         }

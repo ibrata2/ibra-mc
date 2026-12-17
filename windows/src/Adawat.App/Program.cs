@@ -24,7 +24,7 @@ public static class Program
         if (args.Length > 1 && args[0] == "--qa-store-update") return StoreUpdates.Probe(args[1]);
         // Started by Windows at sign-in (the package's startup task): stay in the tray like --background.
         var startedAtSignIn = false;
-        try { startedAtSignIn = Windows.ApplicationModel.AppInstance.GetActivatedEventArgs()?.Kind == Windows.ApplicationModel.Activation.ActivationKind.StartupTask; }
+        try { startedAtSignIn = global::Windows.ApplicationModel.AppInstance.GetActivatedEventArgs()?.Kind == global::Windows.ApplicationModel.Activation.ActivationKind.StartupTask; }
         catch (Exception) { }
         if (startedAtSignIn) args = [.. args, "--background"];
 #endif

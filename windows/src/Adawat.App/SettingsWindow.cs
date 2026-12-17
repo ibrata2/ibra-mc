@@ -159,22 +159,22 @@ public static class Startup
 {
     private const string TaskId = "IbraMCStartup";
 
-    private static Windows.ApplicationModel.StartupTask? Task()
+    private static global::Windows.ApplicationModel.StartupTask? Task()
     {
-        try { return Windows.ApplicationModel.StartupTask.GetAsync(TaskId).AsTask().GetAwaiter().GetResult(); }
+        try { return global::Windows.ApplicationModel.StartupTask.GetAsync(TaskId).AsTask().GetAwaiter().GetResult(); }
         catch (Exception e) { Log.Write($"startup task: {e.Message}"); return null; }
     }
 
-    public static bool IsEnabled => Task()?.State is Windows.ApplicationModel.StartupTaskState.Enabled or Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
+    public static bool IsEnabled => Task()?.State is global::Windows.ApplicationModel.StartupTaskState.Enabled or global::Windows.ApplicationModel.StartupTaskState.EnabledByPolicy;
 
     public static async void Set(bool enabled)
     {
         try
         {
-            var task = await Windows.ApplicationModel.StartupTask.GetAsync(TaskId);
+            var task = await global::Windows.ApplicationModel.StartupTask.GetAsync(TaskId);
             if (!enabled) { task.Disable(); return; }
             var state = await task.RequestEnableAsync();
-            if (state is Windows.ApplicationModel.StartupTaskState.DisabledByUser or Windows.ApplicationModel.StartupTaskState.DisabledByPolicy)
+            if (state is global::Windows.ApplicationModel.StartupTaskState.DisabledByUser or global::Windows.ApplicationModel.StartupTaskState.DisabledByPolicy)
                 Hud.Shared.ShowMessage(L10n.IsArabic ? "التشغيل مع ويندوز مطفأ من مدير المهام ← تطبيقات بدء التشغيل" : "Startup is turned off in Task Manager → Startup apps", Hud.Style.Failure);
         }
         catch (Exception e) { Log.Write($"startup task: {e.Message}"); }
