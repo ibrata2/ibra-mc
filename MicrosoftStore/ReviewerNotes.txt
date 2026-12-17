@@ -12,5 +12,6 @@ No account, sign-in or test credentials are needed.
 Bundled tools (inside the package, signed with the package, launched as child processes): FFmpeg/FFprobe (GPL), whisper.cpp (MIT), yt-dlp (Unlicense), Real-ESRGAN ncnn Vulkan (BSD-3-Clause). They are part of the described functionality and are not updated or replaced at run time.
 Models downloaded on first use (data files, not executable code): Whisper speech models (Hugging Face), UVR MDX-Net vocal model and IS-Net background model (GitHub), HT-Demucs model (Hugging Face), GeneralUser GS sound font (GitHub). They are stored in the app's data folder.
 Network use: model downloads above; optional translation via api.mymemory.translated.net; optional "Download from Link"; a public list of the developer's other apps. No telemetry, no ads, no accounts.
+AI features: speech to text (whisper.cpp), voice separation, instrument changing, background removal and image enlarging run on-device models that transform the user's own files. There is no prompt-based or open-ended content generation and no chatbot.
 Updates: this edition never downloads or runs installers; it does not contact GitHub for updates. Updates come only from Microsoft Store.
 "Download from Link" is intended for content the user owns or is permitted to download; the app shows this in its description and terms of use.
