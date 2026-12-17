@@ -19,6 +19,10 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
+  <!-- Separate Microsoft Store build channel: compile out GitHub updater. -->
+  <PropertyGroup Condition="'$(IBMCStore)' == 'true'">
+    <DefineConstants>$(DefineConstants);MICROSOFT_STORE</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)GlobalUsings.cs" Link="GlobalUsings.cs" />
   </ItemGroup>
