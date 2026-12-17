@@ -1,3 +1,4 @@
+#if !MICROSOFT_STORE
 using System.Diagnostics;
 using System.Text.Json;
 using System.Windows;
@@ -161,3 +162,5 @@ public static class Updater
         return path;
     }
 }
+
+#endif // !MICROSOFT_STORE
