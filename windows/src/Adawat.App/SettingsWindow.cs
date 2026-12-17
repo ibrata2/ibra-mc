@@ -54,6 +54,7 @@ public static class SettingsWindow
                                                         settings.VideoQuality, v => { settings.VideoQuality = v; Save(); })));
         stack.Children.Add(UI.Divider());
 
+        #if !MICROSOFT_STORE
         Section(L10n.IsArabic ? "التحديثات" : "Updates");
         var updateState = UI.Caption(L10n.IsArabic ? $"نسختك الحالية: {Updater.CurrentText}" : $"Current version: {Updater.CurrentText}");
         Button? checkButton = null;
@@ -69,6 +70,7 @@ public static class SettingsWindow
                                     settings.AutoCheckUpdates, v => { settings.AutoCheckUpdates = v; Save(); }).Pad(0, 4));
         stack.Children.Add(UI.Divider());
 
+        #endif
         Section("General");
         stack.Children.Add(UI.Check(L10n.IsArabic ? "ابدأ التحويل فوراً (بدون الضغط على «ابدأ»)" : "Start converting right away (without pressing Start)",
                                     settings.StartRightAway, v => { settings.StartRightAway = v; Save(); HomeWindow.RefreshShared(); }).Pad(0, 4));
