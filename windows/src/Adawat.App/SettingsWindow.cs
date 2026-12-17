@@ -70,6 +70,26 @@ public static class SettingsWindow
                                     settings.AutoCheckUpdates, v => { settings.AutoCheckUpdates = v; Save(); }).Pad(0, 4));
         stack.Children.Add(UI.Divider());
 
+        #else
+        Section(L10n.IsArabic ? "التحديثات" : "Updates");
+        var storeVersion = typeof(SettingsWindow).Assembly.GetName().Version?.ToString() ?? "";
+        var storeState = UI.Caption(L10n.IsArabic ? $"نسختك الحالية: {storeVersion}" : $"Current version: {storeVersion}");
+        var storeButton = UI.Button(L10n.IsArabic ? "البحث عن تحديث" : "Check for Updates", () =>
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("ms-windows-store://downloadsandupdates") { UseShellExecute = true });
+                storeState.Text = L10n.IsArabic ? "تحقق من التحديثات داخل Microsoft Store." : "Check for updates in Microsoft Store.";
+            }
+            catch (Exception)
+            {
+                storeState.Text = L10n.IsArabic ? "تعذر فتح المتجر. افتح Microsoft Store يدوياً." : "Could not open Microsoft Store. Open it manually.";
+            }
+        }, icon: "\uE895");
+        stack.Children.Add(UI.Row(L10n.IsArabic ? "التحديث" : "Update", storeButton, 36));
+        stack.Children.Add(storeState);
+        stack.Children.Add(UI.Caption(L10n.IsArabic ? "تدار التحديثات التلقائية من إعدادات Microsoft Store." : "Automatic updates are managed in Microsoft Store settings."));
+        stack.Children.Add(UI.Divider());
         #endif
         Section("General");
         stack.Children.Add(UI.Check(L10n.IsArabic ? "ابدأ التحويل فوراً (بدون الضغط على «ابدأ»)" : "Start converting right away (without pressing Start)",
