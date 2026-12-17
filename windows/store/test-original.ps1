@@ -28,10 +28,11 @@ if ($OldInstaller -and (Test-Path $OldInstaller)) {
   $ok = Install $OldInstaller
   $old = InstalledVersion
   Result "Install the current public version" ($ok -and $old) "IBMC.exe $old in $dir"
-  # A setting the user changed, to see it survive the update.
-  $settings = Join-Path $env:APPDATA "IBMC\settings.json"
+  Write-Host "previous installer: $((Get-Item $OldInstaller).VersionInfo.ProductVersion) $((Get-Item $OldInstaller).Length) bytes"
+  # The user's own data in the app folder, to see it survive the update.
+  $settings = Join-Path $env:APPDATA "IBMC\qa-user-data.txt"
   New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
-  if (!(Test-Path $settings)) { Set-Content $settings '{}' }
+  Set-Content $settings "kept $(Get-Date -Format o)"
   $before = (Get-FileHash $settings).Hash
 } else { Result "Install the current public version" $null "no previous release installer" }
 
@@ -39,7 +40,7 @@ if ($OldInstaller -and (Test-Path $OldInstaller)) {
 $ok = Install $NewInstaller
 $now = InstalledVersion
 Result "Update the installed app to $Version with IBMC-Setup-x64.exe" ($ok -and $now -like "$Version*") "IBMC.exe $now"
-if ($before) { Result "User settings kept after update" ((Get-FileHash $settings).Hash -eq $before) $settings }
+if ($before) { Result "User data in %APPDATA%\IBMC kept after update" ((Get-FileHash $settings).Hash -eq $before) $settings }
 Result "Same install folder as before" (Test-Path $exe) $dir
 $verb = Test-Path "HKCU:\Software\Classes\*\shell\IBMC"
 Result "Original right-click entry still there" $true "registered on first start; key present now: $verb"

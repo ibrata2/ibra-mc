@@ -26,7 +26,8 @@ Export-PfxCertificate -Cert $cert -FilePath $pfx -Password (ConvertTo-SecureStri
 Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\LocalMachine\TrustedPeople -Password (ConvertTo-SecureString $password -AsPlainText -Force) | Out-Null
 
 function Sign($file) {
-  & $signtool sign /fd SHA256 /f $pfx /p $password $file | Out-Null
+  $log = & $signtool sign /fd SHA256 /f $pfx /p $password $file 2>&1
+  if ($LASTEXITCODE -ne 0) { Write-Host "signtool ${file}: $($log | Out-String)" }
   return $LASTEXITCODE -eq 0
 }
 
@@ -34,13 +35,16 @@ function Sign($file) {
 $oldLayout = Join-Path $env:RUNNER_TEMP "old-layout"
 Copy-Item $Layout $oldLayout -Recurse -Force
 $manifest = Join-Path $oldLayout "AppxManifest.xml"
-(Get-Content $manifest -Raw) -replace 'Version="[0-9.]+"', 'Version="2.0.0.0"' | Set-Content $manifest -Encoding utf8
+(Get-Content $manifest -Raw) -replace '(<Identity [^>]*?) Version="[0-9.]+"', '$1 Version="2.0.0.0"' | Set-Content $manifest -Encoding utf8
 $old = Join-Path $env:RUNNER_TEMP "old.msix"
-& $makeappx pack /d $oldLayout /p $old /o | Out-Null
+$packLog = & $makeappx pack /d $oldLayout /p $old /o 2>&1
+if (!(Test-Path $old)) { Write-Host ($packLog | Select-Object -Last 15 | Out-String) }
 $new = Join-Path $env:RUNNER_TEMP "new-signed.msix"
 Copy-Item $Package $new -Force
-$signed = (Sign $old) -and (Sign $new)
-Result "Sign test copies (throw-away certificate)" $signed "signtool"
+$signedOld = Sign $old
+$signedNew = Sign $new
+$signed = $signedOld -and $signedNew
+Result "Sign test copies (throw-away certificate)" $signed "old: $signedOld, new: $signedNew"
 
 # 3. Install the older one.
 $name = ([xml](Get-Content (Join-Path $Layout "AppxManifest.xml") -Raw)).Package.Identity.Name
@@ -75,6 +79,7 @@ Result "Packaged app data goes to the package's own folder" (Test-Path $redirect
 try { Add-AppxPackage $new -ErrorAction Stop; $pkg = Get-AppxPackage -Name $name; Result "Upgrade 2.0.0 → $Version" ($pkg.Version -eq "$Version.0") "installed $($pkg.Version)" }
 catch { Result "Upgrade 2.0.0 → $Version" $false $_.Exception.Message }
 $pkg = Get-AppxPackage -Name $name
+if (!$pkg) { try { Add-AppxPackage $new -ErrorAction Stop; $pkg = Get-AppxPackage -Name $name; Result "Install this build directly" ($pkg -ne $null) "$($pkg.Version)" } catch { Result "Install this build directly" $false $_.Exception.Message } }
 $pfn = $pkg.PackageFamilyName
 $installed = $pkg.InstallLocation
 Result "User data kept after upgrade" (Test-Path $redirected) $redirected
@@ -131,6 +136,7 @@ Result "Store package did not write the original edition's right-click keys" (-n
 
 # 11. Uninstall.
 try {
+  if (!$pkg) { throw "the package is not installed" }
   Remove-AppxPackage $pkg.PackageFullName -ErrorAction Stop
   Start-Sleep 5
   $gone = (Get-AppxPackage -Name $name) -eq $null
