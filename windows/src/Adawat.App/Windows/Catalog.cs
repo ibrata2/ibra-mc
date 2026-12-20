@@ -40,6 +40,7 @@ public static class Catalog
         // IBRA
         ToolWindows.Register("transcribe", IbraWindows.Transcribe);
         ToolWindows.Register("watermark", IbraWindows.Watermark);
+        ToolWindows.Register("readyframe", IbraWindows.ReadyFrame);
         ToolWindows.Register("social", IbraWindows.Social);
         ToolWindows.Register("beforeafter", IbraWindows.BeforeAfter);
         ToolWindows.Register("upscale", IbraWindows.Upscale);

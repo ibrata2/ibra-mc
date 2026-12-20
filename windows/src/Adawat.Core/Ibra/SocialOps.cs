@@ -173,6 +173,70 @@ public static class SocialOps
         return outputs;
     }
 
+    // MARK: Ready frame
+
+    public static Task<IReadOnlyList<string>> ReadyFrameQuick(IReadOnlyList<string> files, OperationContext context) =>
+        ReadyFrame(files, Settings.Current.FrameTall, Settings.Current.FrameWide, context);
+
+    /// <summary>
+    /// Puts the person's own ready frame (a PNG the size of the picture, with transparent middle: logo, border, phone
+    /// number…) over each picture or video: the tall frame on tall files, the wide frame on wide ones. A file whose
+    /// shape does not match its frame (within 4%) is left as it is, so the frame is never stretched or cut.
+    /// </summary>
+    public static async Task<IReadOnlyList<string>> ReadyFrame(IReadOnlyList<string> files, string tall, string wide, OperationContext context)
+    {
+        var hasTall = !string.IsNullOrWhiteSpace(tall) && File.Exists(tall);
+        var hasWide = !string.IsNullOrWhiteSpace(wide) && File.Exists(wide);
+        if (!hasTall && !hasWide) throw new AdawatException("Choose your frame pictures first");
+        using var temp = Output.Temp();
+        var frames = new List<(string Path, double Ratio, bool Tall)>();
+        foreach (var (path, isTall, ok) in new[] { (tall, true, hasTall), (wide, false, hasWide) })
+        {
+            if (!ok) continue;
+            var readable = Readable(path, temp);
+            var frameInfo = await MediaProbe.Info(readable);
+            if (frameInfo.Width <= 0) throw new AdawatException("Could not read the frame picture");
+            frames.Add((readable, (double)frameInfo.Width / frameInfo.Height, isTall));
+        }
+        var outputs = new List<string>();
+        var skipped = new List<string>();
+        for (var index = 0; index < files.Count; index++)
+        {
+            context.Report($"Adding the frame {index + 1} of {files.Count}");
+            var file = files[index];
+            var isVideo = FileKinds.Of(file) == FileKind.Video;
+            var input = isVideo ? file : Readable(file, temp);
+            var info = await MediaProbe.Info(input);
+            if (info.Width <= 0) { skipped.Add(Path.GetFileName(file)); continue; }
+            var ratio = (double)info.Width / info.Height;
+            // The frame for this shape: tall for portrait, wide for landscape, the closer one for square.
+            var candidates = info.Height > info.Width ? frames.Where(f => f.Tall) : info.Width > info.Height ? frames.Where(f => !f.Tall) : frames;
+            var frame = candidates.OrderBy(f => Math.Abs(f.Ratio - ratio)).Select(f => (f.Path, f.Ratio)).FirstOrDefault();
+            if (frame.Path == null || Math.Abs(ratio / frame.Ratio - 1) > 0.04) { skipped.Add(Path.GetFileName(file)); continue; }
+            var w = info.Width / 2 * 2;
+            var h = info.Height / 2 * 2;
+            var args = new List<string> { "-i", input, "-i", frame.Path, "-filter_complex",
+                $"[1:v]scale={w}:{h},format=rgba[f];[0:v]scale={w}:{h}[b];[b][f]overlay=0:0:format=auto[out]", "-map", "[out]" };
+            string output;
+            if (isVideo)
+            {
+                args.AddRange(["-map", "0:a?"]);
+                args.AddRange(VideoTail(info));
+                output = Output.PathFor(file, "mp4", "IBRA");
+            }
+            else
+            {
+                var (ext, still) = StillOutput(file);
+                args.AddRange(still);
+                output = Output.PathFor(file, ext, "IBRA");
+            }
+            outputs.Add(await Encode(args, output, info.Duration, context.ProgressFor(index, files.Count), context.Cancellation));
+        }
+        if (outputs.Count == 0) throw new AdawatException("No file matches the shape of your frames, so nothing was changed");
+        if (skipped.Count > 0) context.Finish($"Left without a frame (different shape): {string.Join(", ", skipped)}");
+        return outputs;
+    }
+
     // MARK: Social sizes
 
     /// <summary>Fits the picture inside the frame; the empty space is filled by a blurred, darkened copy of it.</summary>

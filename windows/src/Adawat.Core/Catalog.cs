@@ -159,6 +159,7 @@ public static class Catalog
             ops.Add(Tool("image.ocr", "Copy Text", "Text", Icons.Text, ImageOps.ExtractText));
             ops.Add(Tool("image.qr", "Read QR Code", "QR Code", Icons.Qr, ImageOps.ReadQrCodes, producesFiles: false));
             ops.Add(Tool("ibra.watermark", "Watermark", null, Icons.Stamp, SocialOps.WatermarkQuick, "watermark"));
+            ops.Add(Tool("ibra.readyframe", "Ready Frame", "Frame", "\uE91B", SocialOps.ReadyFrameQuick, "readyframe"));
             ops.Add(Tool("ibra.social", "Social Size", "Size", Icons.Resize, SocialOps.ResizeQuick, "social"));
             ops.Add(Tool("ibra.noai", "Remove AI Info", "No AI Info", "\uE8F8", AiInfo.Remove));
             ops.Add(Tool("ibra.aicheck", "Check for AI Info", "AI Check", "\uE721", AiInfo.Check, producesFiles: false));
@@ -208,6 +209,7 @@ public static class Catalog
             ops.Add(Tool("video.normalize", "Normalize Volume", "Normalize", Icons.Volume, MediaOps.Normalize, single ? "normalize" : null));
             ops.Add(Tool("ibra.transcribe", "Speech to Text", "To Text", Icons.Speech, Transcription.Quick, "transcribe"));
             ops.Add(Tool("ibra.watermark", "Watermark", null, Icons.Stamp, SocialOps.WatermarkQuick, "watermark"));
+            ops.Add(Tool("ibra.readyframe", "Ready Frame", "Frame", "\uE91B", SocialOps.ReadyFrameQuick, "readyframe"));
             ops.Add(Tool("ibra.social", "Social Size", "Size", Icons.Resize, SocialOps.ResizeQuick, "social"));
             ops.Add(Tool("ibra.whatsapp", "WhatsApp Size", "WhatsApp", Icons.Chat, SocialOps.WhatsApp));
             ops.Add(Tool("ibra.stories", "Cut into Parts", "Parts", Icons.Story, SocialOps.StorySplitQuick, "stories"));

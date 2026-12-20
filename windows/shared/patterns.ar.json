@@ -164,5 +164,7 @@
  "Removed the voice from {1} files": "انشال صوت المغني من {1} ملفات",
  "{1} has only one page, so there is nothing to split": "{1} بيه صفحة وحدة بس، فما أكو شي ينقسم",
  "No speech in {1}; the other files are written down": "ما بيه كلام: {1}، وباقي الملفات انكتبت",
- "Replaced {1} parts with new instruments": "تبدّلت {1} أجزاء بآلات جديدة"
+ "Replaced {1} parts with new instruments": "تبدّلت {1} أجزاء بآلات جديدة",
+ "Adding the frame {1} of {2}": "جاري إضافة الإطار {1} من {2}",
+ "Left without a frame (different shape): {1}": "بقت بدون إطار (شكلها مختلف): {1}"
 }

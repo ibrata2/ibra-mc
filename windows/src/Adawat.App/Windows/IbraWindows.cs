@@ -65,6 +65,43 @@ public static class IbraWindows
         });
     }
 
+    // MARK: Ready frame
+
+    public static Window? ReadyFrame(IReadOnlyList<string> files)
+    {
+        var s = Settings.Current;
+        var tall = s.FrameTall;
+        var wide = s.FrameWide;
+        var stack = new StackPanel();
+        stack.Children.Add(FileLine(files));
+        UIElement Picker(string label, Func<string> get, Action<string> set)
+        {
+            var name = UI.Text(File.Exists(get()) ? Path.GetFileName(get()) : L10n.T("None"), 12, color: Theme.Muted);
+            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            name.MaxWidth = 170;
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(name);
+            row.Children.Add(UI.Button("Choose…", () =>
+            {
+                var dialog = new OpenFileDialog { Filter = "PNG|*.png", Title = L10n.T("Choose your frame (PNG with a transparent middle)") };
+                if (dialog.ShowDialog() == true) { set(dialog.FileName); name.Text = Path.GetFileName(dialog.FileName); }
+            }).Pad(8, 0));
+            row.Children.Add(UI.IconButton("\uE74D", () => { set(""); name.Text = L10n.T("None"); }, "Remove", 24));
+            return UI.Row(label, row, 36);
+        }
+        stack.Children.Add(Picker("Frame for tall pictures", () => tall, v => tall = v));
+        stack.Children.Add(Picker("Frame for wide pictures", () => wide, v => wide = v));
+        stack.Children.Add(UI.Caption("Each picture or video gets the frame of its shape. A file whose shape differs from the frame is left as it is.").Pad(0, 6));
+        stack.Children.Add(UI.Caption("The frames are saved, so next time one drop is enough.").Pad(0, 2));
+        return Frame("Ready Frame", stack, "Add Frame", () =>
+        {
+            s.FrameTall = tall;
+            s.FrameWide = wide;
+            s.Save();
+            Runner.Run("Ready Frame", files, (f, c) => SocialOps.ReadyFrame(f, tall, wide, c));
+        });
+    }
+
     // MARK: Watermark
 
     private static readonly IReadOnlyList<(string, string)> Positions =

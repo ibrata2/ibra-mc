@@ -56,6 +56,9 @@ public sealed class Settings
     public bool TranscribeBurn { get; set; }
     public string WatermarkLogo { get; set; } = "";
     public string WatermarkText { get; set; } = "";
+    /// <summary>Ready frames (PNG overlays with logo, border, phone…): one for tall pictures, one for wide ones.</summary>
+    public string FrameTall { get; set; } = "";
+    public string FrameWide { get; set; } = "";
     public string WatermarkPosition { get; set; } = "bottom-right";
     public double WatermarkScale { get; set; } = 0.18;
     public double WatermarkOpacity { get; set; } = 0.85;

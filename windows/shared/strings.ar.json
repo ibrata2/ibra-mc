@@ -693,5 +693,15 @@
  "Quick pick": "اختيار سريع",
  "seconds": "ثانية",
  "Every part is this long; the last part is whatever is left.": "كل مقطع بهذا الطول، والمقطع الأخير ياخذ الباقي.",
- "Parts": "مقاطع"
+ "Parts": "مقاطع",
+ "Ready Frame": "إطار جاهز",
+ "Frame": "إطار",
+ "Frame for tall pictures": "إطار الصور الطويلة",
+ "Frame for wide pictures": "إطار الصور العريضة",
+ "Choose your frame (PNG with a transparent middle)": "اختار الإطار (PNG ووسطه شفاف)",
+ "Each picture or video gets the frame of its shape. A file whose shape differs from the frame is left as it is.": "كل صورة أو فيديو ياخذ إطار شكله (طويل أو عريض). الملف الي شكله مختلف عن الإطار يبقى بدون إضافة.",
+ "The frames are saved, so next time one drop is enough.": "الإطارات تنحفظ، فالمرة الجاية بس تسحب الملفات.",
+ "Choose your frame pictures first": "اختار صور الإطار أول",
+ "Could not read the frame picture": "ما گدرت أقرأ صورة الإطار",
+ "No file matches the shape of your frames, so nothing was changed": "ماكو ملف شكله يطابق إطاراتك، فما تغيّر شي"
 }
